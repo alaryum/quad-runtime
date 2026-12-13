@@ -1,0 +1,17 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "quad-runtime"
+version = "2.0.0"
+description = "Local event-driven runtime for coordinating AI agents"
+requires-python = ">=3.12"
+readme = "README.md"
+dependencies = []
+
+[tool.setuptools.packages.find]
+include = ["quad_brain*"]
+
+[tool.setuptools.package-data]
+"quad_brain.roles" = ["*.json"]

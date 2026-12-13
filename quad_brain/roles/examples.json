@@ -1,0 +1,224 @@
+{
+  "version": 1,
+  "project": "demo-project",
+  "payload_text": "Check the boundary case exactly as written.\nKeep the original units: 3 ms.",
+  "commands": {
+    "onboarding": {
+      "v": 1,
+      "id": "cmd-onboard-01",
+      "project": "demo-project",
+      "actor": "Owner-1",
+      "generation": 1,
+      "kind": "sessions.register",
+      "at": "2026-12-08T10:00:00+00:00",
+      "body": {"agent_id": "Q01", "generation": 1, "roles": ["quadron"], "capabilities": ["research"], "pool": "default", "endpoint_ref": "local:Q01"}
+    },
+    "onboarding_proof": {
+      "v": 1,
+      "id": "cmd-prove-01",
+      "project": "demo-project",
+      "actor": "Owner-1",
+      "generation": 1,
+      "kind": "sessions.prove",
+      "at": "2026-12-08T10:00:30+00:00",
+      "body": {"agent_id": "Q01", "generation": 1, "proof_ref": "test:ready"}
+    },
+    "request": {
+      "v": 1,
+      "id": "cmd-request-01",
+      "project": "demo-project",
+      "actor": "Q01",
+      "generation": 1,
+      "kind": "signals.publish",
+      "at": "2026-12-08T10:01:00+00:00",
+      "body": {"to": "Q02", "payload_text": "Check the boundary case exactly as written.\nKeep the original units: 3 ms."}
+    },
+    "ack": {
+      "v": 1,
+      "id": "cmd-ack-01",
+      "project": "demo-project",
+      "actor": "Carrier-1",
+      "generation": 1,
+      "kind": "signals.receipt",
+      "at": "2026-12-08T10:02:00+00:00",
+      "body": {"message_id": "msg-01", "state": "received"}
+    },
+    "help": {
+      "v": 1,
+      "id": "cmd-help-01",
+      "project": "demo-project",
+      "actor": "Q01",
+      "generation": 1,
+      "kind": "research.request_help",
+      "at": "2026-12-08T10:03:00+00:00",
+      "body": {"assignment_id": "A-17", "skill": "independent-review", "question": "Check the counterexample."}
+    },
+    "result": {
+      "v": 1,
+      "id": "cmd-result-01",
+      "project": "demo-project",
+      "actor": "Q01",
+      "generation": 1,
+      "kind": "research.result",
+      "at": "2026-12-08T10:04:00+00:00",
+      "body": {"assignment_id": "A-17", "agent_id": "Q01", "generation": 1, "status": "completed", "result_text": "Boundary case checked; units preserved."}
+    },
+    "critic_review": {
+      "v": 1,
+      "id": "cmd-review-01",
+      "project": "demo-project",
+      "actor": "Critic-1",
+      "generation": 1,
+      "kind": "research.review",
+      "at": "2026-12-08T10:05:00+00:00",
+      "body": {"claim_id": "C-17", "reviewer_id": "Critic-1", "verdict": "challenge", "reason": "Test the boundary at 3 ms."}
+    },
+    "checkpoint": {
+      "v": 1,
+      "id": "cmd-checkpoint-01",
+      "project": "demo-project",
+      "actor": "Q01",
+      "generation": 1,
+      "kind": "knowledge.checkpoint",
+      "at": "2026-12-08T10:06:00+00:00",
+      "body": {"agent_id": "Q01", "generation": 1, "checkpoint_id": "CP-17", "checkpoint_text": "Boundary case pending independent check."}
+    },
+    "replacement": {
+      "v": 1,
+      "id": "cmd-replace-01",
+      "project": "demo-project",
+      "actor": "Owner-1",
+      "generation": 1,
+      "kind": "sessions.replace",
+      "at": "2026-12-08T10:07:00+00:00",
+      "body": {"agent_id": "Q01", "old_generation": 1, "new_generation": 2, "checkpoint_id": "CP-17"}
+    },
+    "supervisor_flag": {
+      "v": 1,
+      "id": "cmd-supervision-01",
+      "project": "demo-project",
+      "actor": "Supervisor-1",
+      "generation": 1,
+      "kind": "supervision.flag",
+      "at": "2026-12-08T10:08:00+00:00",
+      "body": {"source_event": "event-44", "reason": "Repeated completion without a result event."}
+    },
+    "owner_stop": {
+      "v": 1,
+      "id": "cmd-stop-01",
+      "project": "demo-project",
+      "actor": "Owner-1",
+      "generation": 1,
+      "kind": "control.stop",
+      "at": "2026-12-08T10:09:00+00:00",
+      "body": {"reason": "Owner stop requested."}
+    }
+  },
+  "events": {
+    "onboarding_ready": {
+      "v": 1,
+      "seq": 1,
+      "project": "demo-project",
+      "command_id": "cmd-prove-01",
+      "actor": "Owner-1",
+      "generation": 1,
+      "at": "2026-12-08T10:00:30+00:00",
+      "kind": "sessions.ready",
+      "body": {"agent_id": "Q01", "generation": 1, "state": "ready"}
+    },
+    "request": {
+      "v": 1,
+      "seq": 2,
+      "project": "demo-project",
+      "command_id": "cmd-request-01",
+      "actor": "Q01",
+      "generation": 1,
+      "at": "2026-12-08T10:01:00+00:00",
+      "kind": "signals.published",
+      "body": {"state": "requested", "payload_text": "Check the boundary case exactly as written.\nKeep the original units: 3 ms."}
+    },
+    "ack": {
+      "v": 1,
+      "seq": 3,
+      "project": "demo-project",
+      "command_id": "cmd-ack-01",
+      "actor": "Carrier-1",
+      "generation": 1,
+      "at": "2026-12-08T10:02:00+00:00",
+      "kind": "signals.received",
+      "body": {"message_id": "msg-01", "state": "received"}
+    },
+    "result": {
+      "v": 1,
+      "seq": 4,
+      "project": "demo-project",
+      "command_id": "cmd-result-01",
+      "actor": "Q01",
+      "generation": 1,
+      "at": "2026-12-08T10:04:00+00:00",
+      "kind": "research.result_recorded",
+      "body": {"assignment_id": "A-17", "agent_id": "Q01", "generation": 1, "state": "recorded"}
+    },
+    "critic_review": {
+      "v": 1,
+      "seq": 5,
+      "project": "demo-project",
+      "command_id": "cmd-review-01",
+      "actor": "Critic-1",
+      "generation": 1,
+      "at": "2026-12-08T10:05:00+00:00",
+      "kind": "research.review_recorded",
+      "body": {"claim_id": "C-17", "reviewer_id": "Critic-1", "state": "recorded"}
+    },
+    "checkpoint": {
+      "v": 1,
+      "seq": 6,
+      "project": "demo-project",
+      "command_id": "cmd-checkpoint-01",
+      "actor": "Q01",
+      "generation": 1,
+      "at": "2026-12-08T10:06:00+00:00",
+      "kind": "knowledge.checkpoint_saved",
+      "body": {"agent_id": "Q01", "generation": 1, "checkpoint_id": "CP-17", "state": "saved"}
+    },
+    "replacement": {
+      "v": 1,
+      "seq": 7,
+      "project": "demo-project",
+      "command_id": "cmd-replace-01",
+      "actor": "Owner-1",
+      "generation": 1,
+      "at": "2026-12-08T10:07:00+00:00",
+      "kind": "sessions.replaced",
+      "body": {"agent_id": "Q01", "old_generation": 1, "new_generation": 2, "checkpoint_id": "CP-17"}
+    },
+    "supervisor_flag": {
+      "v": 1,
+      "seq": 8,
+      "project": "demo-project",
+      "command_id": "cmd-supervision-01",
+      "actor": "Supervisor-1",
+      "generation": 1,
+      "at": "2026-12-08T10:08:00+00:00",
+      "kind": "supervision.incident_opened",
+      "body": {"source_event": "event-44", "state": "open"}
+    },
+    "owner_stop": {
+      "v": 1,
+      "seq": 9,
+      "project": "demo-project",
+      "command_id": "cmd-stop-01",
+      "actor": "Owner-1",
+      "generation": 1,
+      "at": "2026-12-08T10:09:00+00:00",
+      "kind": "control.mode_changed",
+      "body": {"mode": "stopped", "epoch": 1}
+    }
+  },
+  "lifecycle": {
+    "request_state": "requested",
+    "ack_state": "received",
+    "result_state": "recorded",
+    "checkpoint_state": "saved"
+  }
+}
