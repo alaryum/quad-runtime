@@ -38,9 +38,12 @@ Use `python -m quad_brain demo --json` to see the sequence of events. The clock 
 
 ## Run the tests
 
+The restart test uses only the standard library. To run the full suite, install the test extra and use pytest. It collects both the unittest classes and the parametrized tests.
+
 ```sh
 python -m unittest tests.brain.test_offline_demo -v
-python -m unittest discover -s tests -t .
+python -m pip install ".[test]"
+python -m pytest -q tests
 ```
 
 ## Scope

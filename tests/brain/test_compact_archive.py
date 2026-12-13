@@ -172,8 +172,7 @@ class CompactArtifactStoreTests(unittest.TestCase):
         self.assertEqual(store.get_compact(refs[713], project="fixture-project", max_bytes=len(replies[713])), replies[713])
 
         # Recreate the former compact-file layout: one content file and one project
-        # marker per distinct reply. Measure file allocation on Windows/NTFS where
-        # available, falling back to logical file bytes elsewhere.
+        # marker per distinct reply. Compare allocated storage on both platforms.
         baseline = self.root / "per-file"
         per_file_free_before = free_bytes(self.root)
         blob_dir = baseline / "compact_objects"
@@ -217,7 +216,9 @@ class CompactArtifactStoreTests(unittest.TestCase):
                     return info.AllocationSize
                 finally:
                     kernel32.CloseHandle(handle)
-            return path.stat().st_size
+            # POSIX reports allocated space in 512-byte units. st_size only
+            # counts payload bytes and hides the cost of thousands of tiny files.
+            return path.stat().st_blocks * 512
 
         catalog_files = [path for path in store.root.glob("compact_catalog.sqlite3*") if path.is_file()]
         catalog_allocated = sum(allocated(path) for path in catalog_files)
