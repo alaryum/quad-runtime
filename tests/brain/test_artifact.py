@@ -41,6 +41,12 @@ class ArtifactStoreTests(unittest.TestCase):
             raw = b"completed"
             digest = hashlib.sha256(raw).hexdigest()
             with patch.object(Path, "resolve", expand):
+                # Backup restore also checks children directly, without going
+                # through the fallback reply helper. Exercise both directions.
+                nested = Path("support/replies/entry.txt")
+                self.assertEqual(artifacts._safe_child(short, nested), long / nested)
+                with self.assertRaises(PermissionError):
+                    artifacts._safe_child(short, Path("../outside.txt"))
                 root = short / "replies"
                 self.assertFalse(artifacts.reply_fallback_available(root, "demo", digest))
                 self.assertFalse((long / "replies").exists())

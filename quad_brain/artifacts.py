@@ -61,13 +61,18 @@ def _prepare_root(path: Path) -> Path:
 
 
 def _safe_child(root: Path, relative: Path) -> Path:
+    if relative.anchor or ".." in relative.parts:
+        raise PermissionError("path escapes the configured root")
     candidate = root.joinpath(relative)
     # Check the lexical path before resolve so internal links are rejected too.
     _assert_no_reparse(candidate)
+    # Windows may expand an 8.3 TEMP directory when resolving the child.
+    # Compare like with like even on reads before the first file exists.
+    canonical_root = root.resolve(strict=False)
     resolved = candidate.resolve(strict=False)
-    if not resolved.is_relative_to(root):
+    if not resolved.is_relative_to(canonical_root):
         raise PermissionError("path escapes the configured root")
-    return candidate
+    return resolved
 
 
 def _validate_ref(ref: Mapping[str, Any], project: str) -> dict[str, Any]:
@@ -715,12 +720,7 @@ def _reply_fallback_path(root: Path, project: str, sha256: str) -> Path:
     project = validate_project(project)
     scoped_key = hashlib.sha256(f"quad-reply-v1\0{project}\0{sha256}".encode("ascii")).hexdigest()
     absolute_root = Path(os.path.abspath(root))
-    # Windows may supply a short TEMP path, while the child resolves to its
-    # long spelling. Reject links before expanding the root and keep reads
-    # side-effect free when this project has never written a fallback reply.
-    _assert_no_reparse(absolute_root)
-    canonical_root = absolute_root.resolve(strict=False)
-    return _safe_child(canonical_root, Path(f"{scoped_key}.txt"))
+    return _safe_child(absolute_root, Path(f"{scoped_key}.txt"))
 
 
 def write_reply_fallback(root: Path, project: str, sha256: str, raw: bytes) -> None:
