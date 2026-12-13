@@ -24,5 +24,10 @@ jobs:
         run: python -B -m quad_brain demo --json
       - name: Install the package and test dependencies
         run: python -m pip install ".[test]"
+      - name: Parallelize the slower Windows file tests by module
+        if: runner.os == 'Windows'
+        run: |
+          python -m pip install "pytest-xdist>=3.6,<4"
+          "PYTEST_ADDOPTS=-n 4 --dist=loadfile" >> $env:GITHUB_ENV
       - name: Run the offline suite
         run: python -B -X utf8 -m pytest -q tests
