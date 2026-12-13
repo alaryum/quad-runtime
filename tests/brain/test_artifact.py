@@ -24,6 +24,38 @@ def _temporary_directory(prefix: str):
 
 
 class ArtifactStoreTests(unittest.TestCase):
+    def test_reply_lookup_accepts_a_short_windows_temp_path_without_creating_it(self):
+        # resolve() expands Windows 8.3 names even when the final file is missing.
+        # Model that behavior on every OS without requiring NTFS short names.
+        with _temporary_directory("quad-short-name-") as base:
+            short = base / "RUNNER~1"
+            long = base / "Runner account"
+            long.mkdir()
+            original = Path.resolve
+
+            def expand(path, strict=False):
+                if path.is_relative_to(short):
+                    path = long / path.relative_to(short)
+                return original(path, strict=strict)
+
+            raw = b"completed"
+            digest = hashlib.sha256(raw).hexdigest()
+            with patch.object(Path, "resolve", expand):
+                root = short / "replies"
+                self.assertFalse(artifacts.reply_fallback_available(root, "demo", digest))
+                self.assertFalse((long / "replies").exists())
+                artifacts.write_reply_fallback(root, "demo", digest, raw)
+                self.assertEqual(artifacts.read_reply_fallback(long / "replies", "demo", digest,
+                                                               max_bytes=len(raw)), raw)
+                self.assertFalse(artifacts.reply_fallback_available(root, "other", digest))
+
+    def test_reply_lookup_rejects_links_before_expanding_the_root(self):
+        with _temporary_directory("quad-reparse-") as base:
+            link = base / "junction"
+            with patch.object(artifacts, "_is_reparse", side_effect=lambda path: path == link):
+                with self.assertRaisesRegex(PermissionError, "reparse point"):
+                    artifacts.reply_fallback_available(link / "replies", "demo", "a" * 64)
+
     def test_content_addressed_bytes_are_immutable_and_project_scoped(self):
         with _temporary_directory("quad-artifacts-") as tmp:
             store = artifacts.ArtifactStore(Path(tmp) / "objects")

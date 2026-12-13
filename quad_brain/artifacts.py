@@ -715,7 +715,12 @@ def _reply_fallback_path(root: Path, project: str, sha256: str) -> Path:
     project = validate_project(project)
     scoped_key = hashlib.sha256(f"quad-reply-v1\0{project}\0{sha256}".encode("ascii")).hexdigest()
     absolute_root = Path(os.path.abspath(root))
-    return _safe_child(absolute_root, Path(f"{scoped_key}.txt"))
+    # Windows may supply a short TEMP path, while the child resolves to its
+    # long spelling. Reject links before expanding the root and keep reads
+    # side-effect free when this project has never written a fallback reply.
+    _assert_no_reparse(absolute_root)
+    canonical_root = absolute_root.resolve(strict=False)
+    return _safe_child(canonical_root, Path(f"{scoped_key}.txt"))
 
 
 def write_reply_fallback(root: Path, project: str, sha256: str, raw: bytes) -> None:
